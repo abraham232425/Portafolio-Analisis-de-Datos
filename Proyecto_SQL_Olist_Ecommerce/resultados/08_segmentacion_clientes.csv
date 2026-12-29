@@ -1,0 +1,6 @@
+segmento,clientes,pct_clientes,gasto_promedio,pct_ventas,recencia_promedio_dias
+"Alto valor, inactivos",10428,11.0,396.58,30.7,342
+"Valor medio o bajo, inactivos",44331,46.8,75.57,24.9,338
+"Alto valor, recientes",7058,7.5,410.04,21.5,95
+"Valor medio o bajo, recientes",30012,31.7,77.39,17.3,93
+Recurrentes,2874,3.0,259.96,5.6,223
