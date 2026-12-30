@@ -1,0 +1,88 @@
+// Medidas DAX del tablero Olist
+
+// Suma el precio de los artículos, sin flete.
+// Formato: Moneda, 0 decimales
+Ventas =
+SUM ( hecho_ventas[precio] )
+
+// Cuenta pedidos sin repetir: un pedido puede tener varios artículos.
+// Formato: Número entero
+Pedidos =
+DISTINCTCOUNT ( hecho_ventas[pedido_key] )
+
+// DIVIDE evita el error de dividir entre cero.
+// Formato: Moneda, 2 decimales
+Ticket promedio =
+DIVIDE ( [Ventas], [Pedidos] )
+
+// CALCULATE cambia el filtro de fecha y lo mueve un mes atrás.
+// Formato: Moneda, 0 decimales
+Ventas mes anterior =
+CALCULATE ( [Ventas], DATEADD ( dim_fecha[fecha], -1, MONTH ) )
+
+// Solo se calcula cuando hay un único mes; en el total no tendría sentido.
+// Formato: Porcentaje, 1 decimal
+Crecimiento % =
+IF (
+    HASONEVALUE ( dim_fecha[inicio_mes] ),
+    DIVIDE ( [Ventas] - [Ventas mes anterior], [Ventas mes anterior] )
+)
+
+// Cada fila de hecho_entregas es un pedido entregado.
+// Formato: Número entero
+Pedidos entregados =
+COUNTROWS ( hecho_entregas )
+
+// Cuenta solo los que llegaron después del día prometido.
+// Formato: Número entero
+Pedidos tarde =
+CALCULATE ( [Pedidos entregados], hecho_entregas[llego_tarde] = 1 )
+
+// La medida principal del tablero.
+// Formato: Porcentaje, 1 decimal
+% tarde =
+DIVIDE ( [Pedidos tarde], [Pedidos entregados] )
+
+// Compara los retrasos de un estado con los de todos los estados seleccionados.
+// Formato: Porcentaje, 1 decimal
+% de los retrasos =
+DIVIDE (
+    [Pedidos tarde],
+    CALCULATE ( [Pedidos tarde], ALLSELECTED ( dim_estado ) )
+)
+
+// AVERAGE ignora los pedidos sin reseña.
+// Formato: Número decimal, 2 decimales
+Calificación promedio =
+AVERAGE ( hecho_entregas[calificacion] )
+
+// Se usa IN { 1, 2 } y no <= 2, porque DAX trata un valor vacío como 0 y contaría pedidos sin reseña.
+// Formato: Porcentaje, 1 decimal
+% malas reseñas =
+DIVIDE (
+    CALCULATE ( COUNT ( hecho_entregas[calificacion] ), hecho_entregas[calificacion] IN { 1, 2 } ),
+    COUNT ( hecho_entregas[calificacion] )
+)
+
+// Personas distintas que compraron.
+// Formato: Número entero
+Clientes =
+DISTINCTCOUNT ( hecho_ventas[cliente_key] )
+
+// Clientes con 2 o más pedidos en todo el periodo.
+// Formato: Porcentaje, 1 decimal
+% clientes recurrentes =
+DIVIDE (
+    CALCULATE ( [Clientes], dim_cliente[compras] >= 2 ),
+    [Clientes]
+)
+
+// Vendedores con al menos una venta.
+// Formato: Número entero
+Vendedores activos =
+DISTINCTCOUNT ( hecho_ventas[vendedor_key] )
+
+// Peso de cada grupo sobre lo que se ve en el gráfico.
+// Formato: Porcentaje, 1 decimal
+% de las ventas =
+DIVIDE ( [Ventas], CALCULATE ( [Ventas], ALLSELECTED () ) )

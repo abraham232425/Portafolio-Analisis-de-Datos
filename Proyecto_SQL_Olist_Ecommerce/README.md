@@ -7,6 +7,8 @@
 
 > **Resultado:** solo el **6.8%** de los pedidos llega tarde, pero concentra el **33% de las malas reseñas**. Río de Janeiro es donde conviene actuar primero.
 
+Estos resultados también se pueden explorar en el [dashboard de Power BI](../Proyecto_PowerBI_Olist_Dashboard).
+
 ## Problema de negocio
 Olist conecta a pequeños vendedores de Brasil con grandes tiendas en línea. Este proyecto responde: **¿cuánto afectan los retrasos a la satisfacción de los clientes, y dónde conviene actuar primero?**
 
